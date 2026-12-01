@@ -28,6 +28,8 @@ SNAKE_COLOR = (255, 200, 0)
 HEAD_COLOR = (50, 150, 80)
 FOOD_COLOR = (235, 80, 80)
 TEXT_COLOR = (240, 240, 240)
+ROCK_COLOR = (130,130,140)
+ROCKS = [(6,5), (7,5), (8,5), (15,12), (16,12), (17,12), ]
 
 
 # ============================================================
@@ -58,18 +60,12 @@ def new_game():
     food = place_food(snake)
     return snake, direction, food, 0, 0
 
-
-
-
 def place_food(snake):
     """Pick a random empty square for the food."""
     while True:
         spot = (random.randint(0, GRID_WIDTH - 1), random.randint(0, GRID_HEIGHT - 1))
-        if spot not in snake:
+        if spot not in snake and spot not in ROCKS:
             return spot
-
-
-
 
 def draw_square(position, color):
     """Draw one grid square at (x, y) grid position."""
@@ -78,14 +74,10 @@ def draw_square(position, color):
     pygame.draw.rect(screen, color, rect, border_radius=5)
 
 
-
-
 def draw_text(text, y):
     """Draw text centered across the screen at height y."""
     image = font.render(text, True, TEXT_COLOR)
     screen.blit(image, (WIDTH // 2 - image.get_width() // 2, y))
-
-
 
 
 def draw_game(snake, food, score):
@@ -99,7 +91,11 @@ def draw_game(snake, food, score):
     for part in snake[1:]:
         draw_square(part, SNAKE_COLOR)
     draw_square(snake[0], HEAD_COLOR)
-    draw_text("Score: " + str(score), 10)
+    for rock in ROCKS:
+        draw_square(rock, ROCK_COLOR)
+    if score > high_score:
+        high_score = score
+    draw_text("BEST!: " + str(high_score), 40)
 
 
 
@@ -148,13 +144,14 @@ while running:
             new_head = (new_head[0] % GRID_WIDTH, new_head[1] % GRID_HEIGHT)
 
 
-        if new_head in snake:                                # hit itself
+        if new_head in snake or new_head in ROCKS:                                # hit itself
             game_over = True
 
 
         if not game_over:
             snake.insert(0, new_head)                        # add the new head
             if new_head == food:                             # ate the food
+                SPEED = SPEED + 1
                 score = score + POINTS_PER_FOOD
                 grow = grow + GROW_PER_FOOD
                 food = place_food(snake)
